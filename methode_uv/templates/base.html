@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Gestion Cabinet Médical{% endblock %}</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <style>
+        :root {
+            --primary-med: #0d6efd;
+            --secondary-med: #20c997;
+            --dark-med: #1a2530;
+        }
+        body {
+            background-color: #f8fafc;
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        .navbar-brand {
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+        .card {
+            border: none;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            transition: transform 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+        }
+        .stat-card {
+            border-left: 5px solid var(--primary-med);
+        }
+        .stat-card.patients {
+            border-left-color: #198754;
+        }
+        .stat-card.appointments {
+            border-left-color: #fd7e14;
+        }
+        .badge-status-PENDING { background-color: #ffc107; color: #000; }
+        .badge-status-CONFIRMED { background-color: #198754; color: #fff; }
+        .badge-status-CANCELLED { background-color: #dc3545; color: #fff; }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow-sm sticky-top">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center gap-2" href="{% url 'home' %}">
+                <i class="bi bi-hospital fs-4"></i>
+                <span>Cabinet Médical</span>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navMenu">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.resolver_match.url_name == 'home' %}active fw-semibold{% endif %}" href="{% url 'home' %}">
+                            <i class="bi bi-speedometer2 me-1"></i>Tableau de bord
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if 'doctor' in request.resolver_match.url_name %}active fw-semibold{% endif %}" href="{% url 'doctor_list' %}">
+                            <i class="bi bi-person-badge me-1"></i>Médecins
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if 'patient' in request.resolver_match.url_name %}active fw-semibold{% endif %}" href="{% url 'patient_list' %}">
+                            <i class="bi bi-people me-1"></i>Patients
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if 'appointment' in request.resolver_match.url_name %}active fw-semibold{% endif %}" href="{% url 'appointment_list' %}">
+                            <i class="bi bi-calendar-check me-1"></i>Rendez-vous
+                        </a>
+                    </li>
+                </ul>
+                <div class="d-flex align-items-center gap-2">
+                    <a href="{% url 'appointment_create' %}" class="btn btn-light btn-sm text-primary fw-semibold">
+                        <i class="bi bi-plus-circle me-1"></i>Nouveau RDV
+                    </a>
+                    <a href="/admin/" target="_blank" class="btn btn-outline-light btn-sm">
+                        <i class="bi bi-shield-lock me-1"></i>Admin
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="container my-4 flex-grow-1">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show shadow-sm" role="alert">
+                    <i class="bi bi-check-circle-fill me-2"></i>{{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-top py-3 text-center text-muted small mt-auto">
+        <div class="container">
+            Cabinet Médical © 2026 — Django 5.2 & Python 3.14 (uv)
+        </div>
+    </footer>
+
+    <!-- Bootstrap 5 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

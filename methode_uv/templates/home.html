@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+
+{% block title %}Accueil — Cabinet Médical{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold mb-1">Tableau de bord</h2>
+        <p class="text-muted mb-0">Bienvenue sur l'application de gestion du Cabinet Médical</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{% url 'patient_create' %}" class="btn btn-outline-primary">
+            <i class="bi bi-person-plus me-1"></i>Nouveau Patient
+        </a>
+        <a href="{% url 'appointment_create' %}" class="btn btn-primary">
+            <i class="bi bi-calendar-plus me-1"></i>Prendre Rendez-vous
+        </a>
+    </div>
+</div>
+
+<!-- Stats Row -->
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card stat-card p-3">
+            <div class="d-flex align-items-center justify-content-between">
+                <div>
+                    <h6 class="text-muted text-uppercase mb-1 small fw-bold">Médecins</h6>
+                    <h3 class="fw-bold mb-0 text-primary">{{ total_doctors }}</h3>
+                </div>
+                <div class="bg-primary bg-opacity-10 p-3 rounded-circle text-primary">
+                    <i class="bi bi-person-badge fs-3"></i>
+                </div>
+            </div>
+            <a href="{% url 'doctor_list' %}" class="small text-decoration-none mt-2 d-inline-block">Voir tous les médecins →</a>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card stat-card patients p-3">
+            <div class="d-flex align-items-center justify-content-between">
+                <div>
+                    <h6 class="text-muted text-uppercase mb-1 small fw-bold">Patients</h6>
+                    <h3 class="fw-bold mb-0 text-success">{{ total_patients }}</h3>
+                </div>
+                <div class="bg-success bg-opacity-10 p-3 rounded-circle text-success">
+                    <i class="bi bi-people fs-3"></i>
+                </div>
+            </div>
+            <a href="{% url 'patient_list' %}" class="small text-decoration-none mt-2 d-inline-block text-success">Gérer les patients →</a>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card stat-card appointments p-3">
+            <div class="d-flex align-items-center justify-content-between">
+                <div>
+                    <h6 class="text-muted text-uppercase mb-1 small fw-bold">Rendez-vous</h6>
+                    <h3 class="fw-bold mb-0 text-warning">{{ total_appointments }}</h3>
+                </div>
+                <div class="bg-warning bg-opacity-10 p-3 rounded-circle text-warning">
+                    <i class="bi bi-calendar-check fs-3"></i>
+                </div>
+            </div>
+            <a href="{% url 'appointment_list' %}" class="small text-decoration-none mt-2 d-inline-block text-warning">Consulter le planning →</a>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Prochains Rendez-vous -->
+    <div class="col-lg-8">
+        <div class="card p-3 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="fw-bold mb-0"><i class="bi bi-clock-history me-2 text-primary"></i>Prochains Rendez-vous</h5>
+                <a href="{% url 'appointment_list' %}" class="btn btn-sm btn-outline-secondary">Tous les RDV</a>
+            </div>
+            {% if upcoming_appointments %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Date & Heure</th>
+                            <th>Patient</th>
+                            <th>Médecin</th>
+                            <th>Motif</th>
+                            <th>Statut</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for rdv in upcoming_appointments %}
+                        <tr>
+                            <td class="fw-semibold text-primary">
+                                {{ rdv.appointment_date|date:"d/m/Y H:i" }}
+                            </td>
+                            <td>{{ rdv.patient.get_full_name|default:rdv.patient.username }}</td>
+                            <td>Dr. {{ rdv.doctor.get_full_name|default:rdv.doctor.username }}</td>
+                            <td class="text-truncate" style="max-width: 150px;">{{ rdv.reason }}</td>
+                            <td>
+                                <span class="badge badge-status-{{ rdv.status }} rounded-pill px-2 py-1">
+                                    {{ rdv.get_status_display }}
+                                </span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-center py-4 text-muted">
+                <i class="bi bi-calendar-x fs-1 d-block mb-2 text-secondary"></i>
+                Aucun rendez-vous planifié à venir.
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Nos Médecins -->
+    <div class="col-lg-4">
+        <div class="card p-3 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="fw-bold mb-0"><i class="bi bi-heart-pulse me-2 text-danger"></i>Médecins de garde</h5>
+                <a href="{% url 'doctor_list' %}" class="btn btn-sm btn-outline-secondary">Voir tout</a>
+            </div>
+            {% if doctors %}
+            <div class="list-group list-group-flush">
+                {% for doc in doctors %}
+                <div class="list-group-item px-0 py-2 border-0 border-bottom">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <div class="fw-semibold">Dr. {{ doc.get_full_name|default:doc.username }}</div>
+                            <small class="text-muted">Ordre : {{ doc.license_number }}</small>
+                        </div>
+                        <div>
+                            {% for spec in doc.specialties.all %}
+                                <span class="badge bg-light text-primary border me-1">{{ spec.name }}</span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p class="text-muted small">Aucun médecin enregistré.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

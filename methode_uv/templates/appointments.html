@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block title %}Rendez-vous — Cabinet Médical{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold mb-1">Planning des Rendez-vous</h2>
+        <p class="text-muted mb-0">Tous les rendez-vous enregistrés</p>
+    </div>
+    <a href="{% url 'appointment_create' %}" class="btn btn-primary">
+        <i class="bi bi-calendar-plus me-1"></i>Nouveau Rendez-vous
+    </a>
+</div>
+
+<div class="card p-3">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Date & Heure</th>
+                    <th>Patient</th>
+                    <th>Médecin</th>
+                    <th>Motif</th>
+                    <th>Durée</th>
+                    <th>Ordonnance</th>
+                    <th>Statut</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for rdv in appointments %}
+                <tr>
+                    <td class="fw-semibold text-primary">
+                        <i class="bi bi-clock me-1 text-secondary"></i>
+                        {{ rdv.appointment_date|date:"d/m/Y à H:i" }}
+                    </td>
+                    <td>
+                        <strong>{{ rdv.patient.get_full_name|default:rdv.patient.username }}</strong>
+                        <div class="small text-muted">CIN : {{ rdv.patient.national_id }}</div>
+                    </td>
+                    <td>
+                        <div>Dr. {{ rdv.doctor.get_full_name|default:rdv.doctor.username }}</div>
+                        <small class="text-muted">N° {{ rdv.doctor.license_number }}</small>
+                    </td>
+                    <td>{{ rdv.reason }}</td>
+                    <td>{{ rdv.duration_minutes }} min</td>
+                    <td>
+                        {% if rdv.prescription %}
+                            <a href="{{ rdv.prescription.url }}" target="_blank" class="badge bg-info text-dark text-decoration-none">
+                                <i class="bi bi-file-earmark-pdf me-1"></i>PDF
+                            </a>
+                        {% else %}
+                            <span class="text-muted small">—</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <span class="badge badge-status-{{ rdv.status }} px-3 py-2 rounded-pill">
+                            {{ rdv.get_status_display }}
+                        </span>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="text-center py-5 text-muted">
+                        <i class="bi bi-calendar2-x fs-1 d-block mb-2 text-secondary"></i>
+                        Aucun rendez-vous enregistré.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

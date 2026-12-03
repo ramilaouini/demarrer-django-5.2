@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block title %}Patients — Cabinet Médical{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold mb-1">Dossiers Patients</h2>
+        <p class="text-muted mb-0">Liste des patients enregistrés au cabinet</p>
+    </div>
+    <a href="{% url 'patient_create' %}" class="btn btn-success">
+        <i class="bi bi-person-plus me-1"></i>Enregistrer un Patient
+    </a>
+</div>
+
+<div class="card p-3">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Nom & Prénom</th>
+                    <th>CIN (National ID)</th>
+                    <th>Téléphone</th>
+                    <th>Date de Naissance</th>
+                    <th>Date d'inscription</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for pat in patients %}
+                <tr>
+                    <td class="fw-semibold">
+                        <i class="bi bi-person-circle text-secondary me-2"></i>
+                        {{ pat.get_full_name|default:pat.username }}
+                    </td>
+                    <td><span class="badge bg-light text-dark border">{{ pat.national_id }}</span></td>
+                    <td><i class="bi bi-telephone text-muted me-1"></i>{{ pat.phone }}</td>
+                    <td>{{ pat.birth_date|date:"d/m/Y" }}</td>
+                    <td class="text-muted small">{{ pat.date_joined|date:"d/m/Y" }}</td>
+                    <td>
+                        <a href="{% url 'appointment_create' %}?patient={{ pat.id }}" class="btn btn-sm btn-outline-primary">
+                            <i class="bi bi-calendar-plus me-1"></i>Nouveau RDV
+                        </a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="text-center py-4 text-muted">
+                        Aucun patient enregistré pour le moment.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
