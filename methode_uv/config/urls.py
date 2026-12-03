@@ -3,8 +3,8 @@ from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import path
 
-from AppointmentApp import views as appointment_views
 from AccountApp import views as account_views
+from AppointmentApp import views as appointment_views
 
 urlpatterns = [
     # Dashboard / Accueil
@@ -13,6 +13,11 @@ urlpatterns = [
     # Rendez-vous
     path("appointments/", appointment_views.appointment_list, name="appointment_list"),
     path("appointments/new/", appointment_views.appointment_create, name="appointment_create"),
+    path(
+        "appointments/<int:pk>/status/<str:status>/",
+        appointment_views.appointment_update_status,
+        name="appointment_update_status",
+    ),
 
     # Médecins
     path("doctors/", account_views.doctor_list, name="doctor_list"),
